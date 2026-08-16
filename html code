@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning to Learn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12182A; --surface:#1B2338; --surface-hover:#212B44;
+    --brass:#D3A46B; --wine:#C97086; --forest:#7FB08C;
+    --text:#EDEFEA; --muted:#96A0B5; --line:rgba(255,255,255,.09); --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(700px 420px at 15% -10%, rgba(211,164,107,.10), transparent 60%),
+      radial-gradient(600px 400px at 100% 0%, rgba(201,112,134,.06), transparent 55%),
+      var(--bg);
+    color:var(--text); font-family:'IBM Plex Sans', sans-serif; line-height:1.5; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces', serif; font-weight:600; margin:0; letter-spacing:-0.01em;}
+  a,button{color:inherit;}
+  *:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+  button{font-family:inherit;}
+ 
+  /* ================= LOGIN ================= */
+  #loginScreen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .login-card{
+    width:100%; max-width:380px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:34px 30px; text-align:center;
+  }
+  .login-crest{margin:0 auto 18px;}
+  .login-card h1{font-size:21px;}
+  .login-card p.sub{color:var(--muted); font-size:12.5px; margin:6px 0 26px;}
+  .field{margin-bottom:14px; text-align:left;}
+  .field label{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
+  input[type=text], input[type=password], select, textarea{
+    width:100%; border:1px solid var(--line); border-radius:7px; padding:10px 12px;
+    font-family:'IBM Plex Sans',sans-serif; font-size:14px; color:var(--text); background:#0F1526;
+  }
+  input:focus, select:focus, textarea:focus{border-color:var(--brass);}
+  textarea{resize:vertical; min-height:80px;}
+  .btn{border:none; border-radius:7px; padding:11px 20px; font-weight:600; font-size:13.5px; cursor:pointer; transition:opacity .15s ease;}
+  .btn:hover{opacity:.88;}
+  .btn-primary{background:var(--brass); color:#241A0B; width:100%;}
+  .btn-ghost{background:transparent; color:var(--text); border:1px solid var(--line);}
+  .btn-danger{background:transparent; color:var(--wine); border:1px solid rgba(201,112,134,.4);}
+  .error-msg{background:rgba(201,112,134,.12); color:var(--wine); border:1px solid rgba(201,112,134,.3); font-size:12.5px; padding:9px 12px; border-radius:7px; margin-bottom:14px; display:none; text-align:left;}
+  .error-msg.show{display:block;}
+  .demo-box{margin-top:22px; border-top:1px solid var(--line); padding-top:16px; text-align:left;}
+  .demo-box summary{cursor:pointer; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; font-weight:600;}
+  .demo-row{display:flex; justify-content:space-between; font-size:12px; font-family:'IBM Plex Mono',monospace; color:var(--muted); padding:6px 0; border-bottom:1px solid var(--line);}
+  .demo-row:last-child{border-bottom:none;}
+  .demo-row b{color:var(--brass);}
+  .forgot-link{display:inline-block; margin-top:8px; font-size:12px; color:var(--brass); cursor:pointer; text-decoration:underline;}
+  .forgot-link:hover{color:var(--text);}
+ 
+  /* ================= APP SHELL ================= */
+  #appShell{display:none;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:10px;}
+  .brand{display:flex; align-items:center; gap:12px; cursor:pointer;}
+  .brand-text h1{font-size:19px;}
+  .brand-text p{margin:2px 0 0; font-size:11px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase;}
+  .user-box{display:flex; align-items:center; gap:12px;}
+  .role-badge{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:4px 9px; border-radius:999px;}
+  .role-badge.aluno{background:rgba(211,164,107,.15); color:var(--brass);}
+  .role-badge.professor{background:rgba(127,176,140,.15); color:var(--forest);}
+  .role-badge.admin{background:rgba(201,112,134,.15); color:var(--wine);}
+  .user-name{font-size:13px; font-weight:500;}
+  .logout-btn{background:none; border:1px solid var(--line); color:var(--muted); font-size:12px; padding:7px 12px; border-radius:7px; cursor:pointer;}
+  .logout-btn:hover{color:var(--text); border-color:var(--brass);}
+ 
+  .app-page{display:none; max-width:900px; margin:0 auto; padding:44px 24px 90px;}
+  .app-page.active{display:block;}
+  .back{font-size:12.5px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; margin-bottom:22px; cursor:pointer; background:none; border:none;}
+  .back:hover{color:var(--brass);}
+  .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--brass); margin:0 0 10px;}
+  .page-head h2{font-size:26px;}
+  .page-head p.sub{color:var(--muted); font-size:14px; margin-top:8px; max-width:520px;}
+ 
+  /* ---- Home tiles ---- */
+  .hero{margin-bottom:6px;}
+  .hero h2{font-size:29px; max-width:520px;}
+  .hero p.sub{color:var(--muted); font-size:14.5px; margin-top:10px; max-width:480px;}
+  .tiles-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:34px;}
+  @media(max-width:760px){.tiles-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.tiles-grid{grid-template-columns:1fr;}}
+  .tile{position:relative; display:block; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 20px; min-height:150px; cursor:pointer; overflow:hidden;
+    transition:background .2s ease, transform .15s ease, border-color .2s ease;}
+  .tile::before{content:''; position:absolute; inset:0; background:radial-gradient(160px 160px at 20% 15%, rgba(211,164,107,.16), transparent 70%); opacity:0; transition:opacity .25s ease;}
+  .tile:hover{background:var(--surface-hover); border-color:rgba(211,164,107,.35); transform:translateY(-2px);}
+  .tile:hover::before{opacity:1;}
+  .tile-icon{width:38px; height:38px; border-radius:9px; background:rgba(211,164,107,.12); display:flex; align-items:center; justify-content:center; color:var(--brass); margin-bottom:16px; position:relative;}
+  .tile h3{font-size:16px; margin-bottom:5px; position:relative;}
+  .tile .desc{font-size:12.5px; color:var(--muted); position:relative; line-height:1.45;}
+  .tile .meta{margin-top:14px; display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); position:relative;}
+  .tile .meta.live{color:var(--forest);}
+  .dot{width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0;}
+  .dot.pulse{animation:pulse 1.2s infinite ease-in-out;}
+  @keyframes pulse{0%,100%{opacity:.4;} 50%{opacity:1;}}
+  .badge{position:absolute; top:18px; right:18px; background:var(--wine); color:#241019; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:11px; min-width:20px; height:20px; padding:0 5px; border-radius:999px; display:flex; align-items:center; justify-content:center;}
+ 
+  /* ---- Cards / generic ---- */
+  .card{background:var(--card,var(--surface)); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px;}
+  .row-3{display:grid; grid-template-columns:1fr 1.4fr 1.4fr; gap:14px;}
+  @media(max-width:640px){.row-3{grid-template-columns:1fr;}}
+ 
+  .preview-chip{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 12px; margin-top:8px; border:1px dashed var(--line); border-radius:7px; background:#0F1526; font-size:12.5px;}
+  .preview-chip img{height:40px; border-radius:5px; object-fit:cover;}
+  .ai-status{display:flex; align-items:center; gap:6px; font-weight:600;}
+  .ai-status.checking{color:var(--brass);}
+  .ai-status.ok{color:var(--forest);}
+  .ai-status.warning{color:var(--wine);}
+  .ai-status.error{color:var(--muted);}
+  .file-btn{display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:#0F1526; border-radius:7px; padding:9px 14px; font-size:13px; cursor:pointer; margin-bottom:12px;}
+ 
+  /* ---- Monitoria: duvida cards ---- */
+  .duvida{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); margin-bottom:12px; overflow:hidden; animation:slideIn .3s ease;}
+  @keyframes slideIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+  .duvida-head{display:flex; align-items:center; gap:14px; padding:16px 18px; cursor:pointer;}
+  .breadcrumb{font-size:13px; font-weight:500;}
+  .breadcrumb .sep{color:var(--brass); margin:0 6px;}
+  .duvida-meta{flex:1; min-width:0;}
+  .duvida-meta .sub{font-size:12px; color:var(--muted); margin-top:3px;}
+  .status-pill{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; padding:5px 10px; border-radius:999px; white-space:nowrap;}
+  .status-enviada{background:rgba(211,164,107,.15); color:var(--brass);}
+  .status-em_analise{background:rgba(150,160,181,.18); color:var(--text);}
+  .status-respondida{background:rgba(127,176,140,.15); color:var(--forest);}
+  .seal{width:44px; height:44px; border-radius:50%; border:2px solid var(--brass); display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; background:repeating-conic-gradient(from 0deg, rgba(211,164,107,.10) 0deg 6deg, transparent 6deg 12deg);}
+  .seal span{font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; color:var(--brass); text-align:center; line-height:1.1;}
+  .duvida-body{max-height:0; overflow:hidden; transition:max-height .28s ease; border-top:1px solid var(--line);}
+  .duvida.open .duvida-body{max-height:900px;}
+  .duvida-body-inner{padding:18px;}
+  .block-label{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 6px;}
+  .msg-box{background:#0F1526; border-radius:7px; padding:12px 14px; font-size:13.5px; margin-bottom:16px;}
+  .photo-thumb{max-width:220px; border-radius:7px; border:1px solid var(--line); display:block; margin-bottom:16px;}
+  .resposta-box{background:rgba(127,176,140,.08); border-left:3px solid var(--forest); border-radius:0 7px 7px 0; padding:14px 16px; margin-top:6px;}
+  .resposta-box .who{font-size:12px; font-weight:700; color:var(--forest); margin-bottom:6px;}
+  .empty{text-align:center; padding:40px 20px; color:var(--muted); font-size:13.5px; border:1px dashed var(--line); border-radius:var(--radius);}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin:34px 0 14px;}
+  .section-head:first-of-type{margin-top:0;}
+  .section-head h3{font-size:17px;}
+  .section-head span{font-size:12.5px; color:var(--muted);}
+ 
+  /* ---- Aulas ao vivo ---- */
+  .day-block{margin-top:32px;}
+  .day-label{display:flex; align-items:baseline; gap:10px; margin-bottom:16px;}
+  .day-label .d1{font-size:15px; font-weight:600;}
+  .day-label .d2{font-size:12px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .stack{display:flex; flex-direction:column;}
+  .strip{position:relative; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--brass); border-radius:8px; padding:13px 16px; margin-top:-13px; cursor:pointer; display:flex; align-items:center; gap:14px; box-shadow:0 6px 14px rgba(0,0,0,.28); transition:transform .18s ease, box-shadow .18s ease;}
+  .stack .strip:first-child{margin-top:0;}
+  .stack .strip:nth-child(odd){transform:rotate(-.5deg);}
+  .stack .strip:nth-child(even){transform:rotate(.5deg);}
+  .strip:hover{transform:translateY(-2px) rotate(0deg); box-shadow:0 10px 20px rgba(0,0,0,.35);}
+  .strip.expanded{transform:rotate(0deg); margin-bottom:8px;}
+  .strip.status-ao_vivo{border-left-color:var(--forest);}
+  .strip.status-encerrada{border-left-color:var(--muted); opacity:.6;}
+  .strip .time{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--brass); flex-shrink:0; width:48px;}
+  .strip.status-encerrada .time{color:var(--muted);}
+  .strip .info{flex:1; min-width:0;}
+  .strip .subject{font-size:14px; font-weight:600;}
+  .strip .prof{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .strip .status-tag{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; flex-shrink:0;}
+  .strip.status-ao_vivo .status-tag{color:var(--forest); display:flex; align-items:center; gap:6px;}
+  .strip.status-agendada .status-tag, .strip.status-encerrada .status-tag{color:var(--muted);}
+  .detail{margin-top:-13px; margin-bottom:8px; padding:16px 18px 18px 19px; background:var(--surface-hover); border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; font-size:13px; color:var(--muted); display:none;}
+  .strip.expanded + .detail{display:block;}
+  .detail b{color:var(--text);}
+  .detail .cta{margin-top:12px; display:inline-block; border:none; border-radius:7px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer;}
+  .cta.enter{background:var(--forest); color:#0F1C14;}
+  .cta.wait{background:transparent; border:1px solid var(--line); color:var(--muted); cursor:default;}
+  .cta.end{background:var(--wine); color:#2A121A;}
+  .yt-wrap{display:flex; gap:12px; margin-top:14px; flex-wrap:wrap;}
+  .yt-video{flex:2 1 320px; min-width:280px; aspect-ratio:16/9; border:1px solid var(--line); border-radius:8px; background:#000;}
+  .yt-chat{flex:1 1 220px; min-width:220px; height:340px; border:1px solid var(--line); border-radius:8px; background:#fff;}
+  .admin-panel{background:var(--surface); border:1px dashed rgba(201,112,134,.4); border-radius:var(--radius); padding:18px 20px; margin-top:30px;}
+  .admin-panel .tag-admin{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--wine); margin-bottom:12px; display:block;}
+  .admin-panel .row-3{margin-bottom:12px;}
+  .del-x{background:none; border:none; color:var(--muted); cursor:pointer; font-size:15px; flex-shrink:0; line-height:1;}
+  .del-x:hover{color:var(--wine);}
+  [contenteditable="true"]{border-bottom:1px dashed var(--brass); outline:none;}
+ 
+  /* ---- Aulas gravadas ---- */
+  .player{margin-top:20px; display:none; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px; text-align:center;}
+  .player.show{display:block;}
+  .player .screen{background:#0C1120; border-radius:9px; height:180px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; border:1px solid var(--line); color:var(--brass);}
+  .player .ttl{font-weight:600; font-size:14.5px;}
+  .player .sub2{font-size:12px; color:var(--muted); margin-top:3px;}
+  .subjects{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:28px;}
+  @media(max-width:640px){.subjects{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:420px){.subjects{grid-template-columns:1fr;}}
+  .subject-card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; cursor:pointer; transition:background .18s ease, border-color .18s ease;}
+  .subject-card:hover, .subject-card.active{background:var(--surface-hover); border-color:rgba(211,164,107,.4);}
+  .subject-card .name{font-size:14px; font-weight:600;}
+  .subject-card .count{font-size:11.5px; color:var(--muted); margin-top:4px; font-family:'IBM Plex Mono',monospace;}
+  .rec-panel{margin-top:16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:none;}
+  .rec-panel.show{display:block;}
+  .rec-panel .ph{padding:14px 18px; border-bottom:1px solid var(--line); font-size:12.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .rec-item{display:flex; align-items:center; gap:12px; padding:13px 18px; border-bottom:1px solid var(--line);}
+  .rec-item:last-child{border-bottom:none;}
+  .rec-item:hover{background:var(--surface-hover);}
+  .rec-item .play-ico{width:30px; height:30px; border-radius:50%; background:rgba(211,164,107,.14); color:var(--brass); display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;}
+  .rec-item .rtitle{font-size:13.5px; font-weight:500; flex:1; cursor:pointer;}
+  .rec-item .rmeta{font-size:11.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace; flex-shrink:0;}
+ 
+  /* ---- Apostila ---- */
+  .subject-block{margin-top:16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  .subject-head{display:flex; align-items:center; justify-content:space-between; padding:16px 18px; cursor:pointer;}
+  .subject-head:hover{background:var(--surface-hover);}
+  .subject-head .name{font-size:14.5px; font-weight:600;}
+  .subject-head .count{font-size:11.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .chapters{max-height:0; overflow:hidden; transition:max-height .25s ease; border-top:1px solid transparent;}
+  .subject-block.open .chapters{max-height:500px; border-top-color:var(--line);}
+  .chapter-item{display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); font-size:13.5px;}
+  .chapter-item:last-child{border-bottom:none;}
+  .chapter-item .ic{color:var(--brass); flex-shrink:0;}
+  .chapter-item .ctitle{flex:1;}
+  .chapter-item .cmeta{font-size:11.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .chapter-item a.ctitle{color:var(--brass); text-decoration:underline; cursor:pointer;}
+  .add-row{display:flex; gap:8px; padding:14px 18px; background:#0F1526; align-items:center;}
+  .add-row input{flex:1;}
+ 
+  /* ---- Apostila: módulos ---- */
+  .module-block{margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  .module-head{display:flex; align-items:center; justify-content:space-between; padding:18px 20px; cursor:pointer;}
+  .module-head:hover{background:var(--surface-hover);}
+  .module-head .name{font-size:16.5px; font-weight:600; font-family:'Fraunces',serif;}
+  .module-head .count{font-size:11.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .module-body{max-height:0; overflow:hidden; transition:max-height .3s ease; border-top:1px solid transparent; padding:0 18px;}
+  .module-block.open .module-body{max-height:4000px; border-top-color:var(--line); padding:16px 18px 18px;}
+  .module-body .subject-block{margin-top:12px;}
+  .module-body .subject-block:first-child{margin-top:0;}
+ 
+  /* ---- Notificações ---- */
+  .notif-item{display:flex; gap:12px; align-items:flex-start; padding:15px 18px; border-bottom:1px solid var(--line); font-size:13.5px; background:var(--surface); border-radius:var(--radius); margin-bottom:10px; border:1px solid var(--line);}
+  .n-tag{font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; padding:4px 8px; border-radius:5px; white-space:nowrap; flex-shrink:0; margin-top:2px;}
+  .n-tag.academico{background:rgba(211,164,107,.15); color:var(--brass);}
+  .n-tag.evento{background:rgba(127,176,140,.15); color:var(--forest);}
+  .n-tag.institucional{background:rgba(201,112,134,.15); color:var(--wine);}
+  .n-title{font-weight:600; margin-bottom:3px;}
+  .n-summary{color:var(--muted); font-size:12.5px; line-height:1.5;}
+  .n-time{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); margin-top:6px;}
+ 
+  /* ---- Loader overlay ---- */
+  .loader-overlay{position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; z-index:999; opacity:0; pointer-events:none; transition:opacity .25s ease;}
+  .loader-overlay.show{opacity:1; pointer-events:all;}
+  .loader-ring{width:44px; height:44px; border-radius:50%; border:3px solid rgba(211,164,107,.22); border-top-color:var(--brass); animation:spin .85s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loader-label{font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--muted); letter-spacing:.03em;}
+  .loader-label b{color:var(--brass);}
+ 
+  /* ---- Modal de confirmação ---- */
+  .modal-overlay{position:fixed; inset:0; background:rgba(8,11,20,.72); display:flex; align-items:center; justify-content:center; z-index:1200; padding:20px;}
+  .modal-overlay[hidden]{display:none;}
+  .modal-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px 26px 22px; max-width:380px; width:100%;}
+  .modal-card h3{font-size:17px; margin-bottom:10px;}
+  .modal-card p{font-size:13.5px; color:var(--muted); line-height:1.55; margin:0 0 20px;}
+  .modal-actions{display:flex; gap:10px; justify-content:flex-end;}
+  .modal-actions .btn{width:auto;}
+ 
+  /* ---- Toast ---- */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 18px;
+    font-size:13px; z-index:1300; opacity:0; pointer-events:none; max-width:420px; text-align:center;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast.error{border-color:rgba(201,112,134,.5); color:var(--wine);}
+  .toast.success{border-color:rgba(127,176,140,.5); color:var(--forest);}
+  .toast.info{border-color:rgba(211,164,107,.5); color:var(--brass);}
+ 
+  footer.site{max-width:900px; margin:0 auto; padding:0 24px 40px; font-size:11.5px; color:var(--muted);}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important;}}
+</style>
+</head>
+<body>
+ 
+<!-- ===================== LOGIN ===================== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <svg class="login-crest" width="46" height="46" viewBox="0 0 40 40" fill="none">
+      <path d="M20 3 L35 9 V19 C35 28 29 34.5 20 37 C11 34.5 5 28 5 19 V9 Z" stroke="#D3A46B" stroke-width="1.6" fill="rgba(211,164,107,0.10)"/>
+      <text x="20" y="24" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#D3A46B" font-weight="600">L2L</text>
+    </svg>
+    <h1>Learning to Learn</h1>
+    <p class="sub">Entre com seu CPF e senha</p>
+ 
+    <div class="error-msg" id="loginError"></div>
+ 
+    <div class="field">
+      <label for="loginCpf">CPF</label>
+      <input type="text" id="loginCpf" placeholder="Somente números" maxlength="14" inputmode="numeric" oninput="maskCpf(this)">
+    </div>
+    <div class="field">
+      <label for="loginSenha">Senha</label>
+      <input type="password" id="loginSenha" placeholder="••••••••">
+      <a class="forgot-link" onclick="abrirRecuperacao()">Esqueci minha senha</a>
+    </div>
+    <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+ 
+    <details class="demo-box">
+      <summary>Contas de teste</summary>
+      <div class="demo-row"><span>Aluno</span><b>111.111.111-11</b> / aluno123</div>
+      <div class="demo-row"><span>Professor</span><b>222.222.222-22</b> / prof123</div>
+      <div class="demo-row"><span>Administrador</span><b>333.333.333-33</b> / admin123</div>
+      <div class="demo-row" style="border-top:1px solid var(--line); margin-top:6px; padding-top:10px;"><span>E-mail p/ recuperação (aluno)</span><b>amanda.souza@escola.edu.br</b></div>
+    </details>
+  </div>
+</div>
+ 
+<!-- ===================== APP ===================== -->
+<div id="appShell">
+ 
+  <header class="topbar">
+    <div class="brand" onclick="tryGoHome()">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+        <path d="M20 3 L35 9 V19 C35 28 29 34.5 20 37 C11 34.5 5 28 5 19 V9 Z" stroke="#D3A46B" stroke-width="1.6" fill="rgba(211,164,107,0.10)"/>
+        <text x="20" y="24" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#D3A46B" font-weight="600">L2L</text>
+      </svg>
+      <div class="brand-text"><h1>Learning to Learn</h1><p>Plataforma do Aluno</p></div>
+    </div>
+    <div class="user-box">
+      <span class="role-badge" id="roleBadge"></span>
+      <span class="user-name" id="userName"></span>
+      <button class="logout-btn" onclick="tryLogout()">Sair</button>
+    </div>
+  </header>
+ 
+  <!-- ---------- HOME ---------- -->
+  <section class="app-page active" id="page-home">
+    <div class="hero">
+      <p class="eyebrow">Painel do aluno</p>
+      <h2>Bem-vindo(a) de volta.</h2>
+      <p class="sub">Escolha por onde continuar: tire dúvidas com a monitoria, acompanhe as aulas ou revise seu material de estudo.</p>
+    </div>
+    <div class="tiles-grid">
+      <a class="tile" onclick="openPage('monitoria','Monitoria')">
+        <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12c0 4-4 7-9 7-1.2 0-2.3-.15-3.3-.44L3 20l1.6-4.2C3.6 14.6 3 13.35 3 12c0-4 4-7 9-7s9 3 9 7Z"/></svg></div>
+        <h3>Monitoria</h3>
+        <p class="desc">Envie dúvidas e receba respostas de professores e estagiários.</p>
+        <div class="meta"><span class="dot"></span> <span id="tileMonitoriaMeta">1 resposta nova</span></div>
+      </a>
+      <a class="tile" onclick="openPage('live','Aulas ao vivo')">
+        <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12 10 15.5Z" fill="currentColor" stroke="none"/></svg></div>
+        <h3>Aulas ao vivo</h3>
+        <p class="desc">Acompanhe a transmissão da aula em tempo real com o professor.</p>
+        <div class="meta live"><span class="dot pulse"></span> Começa em 20 min · Física</div>
+      </a>
+      <a class="tile" onclick="openPage('gravadas','Aulas gravadas')">
+        <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 9h5M3 15h5M16 9h5M16 15h5"/></svg></div>
+        <h3>Aulas gravadas</h3>
+        <p class="desc">Reveja qualquer aula anterior no seu ritmo, quando quiser.</p>
+        <div class="meta">42 aulas disponíveis</div>
+      </a>
+      <a class="tile" onclick="openPage('apostila','Apostila')">
+        <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4.5C5 3.7 5.7 3 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5v-15Z"/><path d="M5 17.5A1.5 1.5 0 0 1 6.5 16H19"/></svg></div>
+        <h3>Apostila</h3>
+        <p class="desc">Acesse o material de estudo completo da sua turma.</p>
+        <div class="meta">Atualizada em 10/08</div>
+      </a>
+      <a class="tile" onclick="openPage('notif','Notificações')">
+        <span class="badge" id="notifBadgeHome">4</span>
+        <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div>
+        <h3>Notificações</h3>
+        <p class="desc">Eventos e avisos recentes da escola.</p>
+        <div class="meta">4 não lidas</div>
+      </a>
+      <a class="tile" id="tileUsuarios" style="display:none;" onclick="openPage('usuarios','Usuários')">
+        <div class="tile-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5.2 5.5-5.2S14.5 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M15.3 13.3c2.3.2 4.2 2.1 4.2 4.7"/></svg></div>
+        <h3>Usuários</h3>
+        <p class="desc">CPFs, senhas e histórico de atividade de cada conta.</p>
+        <div class="meta">Acesso restrito</div>
+      </a>
+    </div>
+  </section>
+ 
+  <!-- ---------- MONITORIA ---------- -->
+  <section class="app-page" id="page-monitoria">
+    <button class="back" onclick="tryGoHome()">← Início</button>
+    <div class="page-head">
+      <p class="eyebrow">Tire suas dúvidas</p>
+      <h2 id="monTitle">Monitoria</h2>
+      <p class="sub" id="monSub">Resposta em até 24h, dentro de até 5 dias úteis.</p>
+    </div>
+    <div id="monitoriaContent"></div>
+  </section>
+ 
+  <!-- ---------- AULAS AO VIVO ---------- -->
+  <section class="app-page" id="page-live">
+    <button class="back" onclick="goHome()">← Início</button>
+    <div class="page-head">
+      <p class="eyebrow">Agenda de transmissões</p>
+      <h2>Aulas ao vivo por data</h2>
+      <p class="sub">Cada tira mostra o horário e a matéria da aula do dia. Toque em uma para ver os detalhes.</p>
+    </div>
+    <div id="daysContainer"></div>
+    <div id="liveAdminPanel"></div>
+  </section>
+ 
+  <!-- ---------- AULAS GRAVADAS ---------- -->
+  <section class="app-page" id="page-gravadas">
+    <button class="back" onclick="goHome()">← Início</button>
+    <div class="page-head">
+      <p class="eyebrow">Biblioteca de aulas</p>
+      <h2>Aulas gravadas por matéria</h2>
+      <p class="sub">Escolha uma matéria para ver as gravações disponíveis.</p>
+    </div>
+    <div class="player" id="player">
+      <div class="screen" id="playerScreen"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12 10 15.5Z" fill="currentColor" stroke="none"/></svg></div>
+      <div class="ttl" id="playerTitle"></div>
+      <div class="sub2" id="playerSub"></div>
+    </div>
+    <div class="subjects" id="subjectsGravadas"></div>
+    <div class="rec-panel" id="recPanel"></div>
+    <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="onVideoFileSelected(event)">
+  </section>
+ 
+  <!-- ---------- APOSTILA ---------- -->
+  <section class="app-page" id="page-apostila">
+    <button class="back" onclick="goHome()">← Início</button>
+    <div class="page-head">
+      <p class="eyebrow">Material de estudo</p>
+      <h2>Apostila por módulo</h2>
+      <p class="sub">Toque em um módulo para ver as matérias, e em uma matéria para ver os capítulos disponíveis.</p>
+    </div>
+    <div id="modulesApostila"></div>
+    <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none" onchange="onPdfFileSelected(event)">
+  </section>
+ 
+  <!-- ---------- NOTIFICAÇÕES ---------- -->
+  <section class="app-page" id="page-notif">
+    <button class="back" onclick="goHome()">← Início</button>
+    <div class="page-head">
+      <p class="eyebrow">Eventos recentes</p>
+      <h2>Notificações</h2>
+      <p class="sub">Temas e um breve resumo dos últimos acontecimentos na escola.</p>
+    </div>
+    <div id="notifAdminPanel"></div>
+    <div id="notifList"></div>
+  </section>
+ 
+  <!-- ---------- USUÁRIOS (admin) ---------- -->
+  <section class="app-page" id="page-usuarios">
+    <button class="back" onclick="goHome()">← Início</button>
+    <div class="page-head">
+      <p class="eyebrow">Administração</p>
+      <h2>Usuários cadastrados</h2>
+      <p class="sub">CPF, senha e histórico de atividade de cada conta — uso interno para rastreamento e segurança.</p>
+    </div>
+    <div id="cadastroUsuarioPanel"></div>
+    <div class="field"><input type="text" id="userSearch" placeholder="Buscar por nome ou CPF..." oninput="renderUsuarios()"></div>
+    <div id="usersTable"></div>
+  </section>
+ 
+  <footer class="site">Learning to Learn — plataforma acadêmica de monitoria, aulas e material de estudo.</footer>
+</div>
+ 
+<div class="loader-overlay" id="loaderOverlay">
+  <div class="loader-ring"></div>
+  <div class="loader-label">Abrindo <b id="loaderLabel">…</b></div>
+</div>
+ 
+<div class="modal-overlay" id="confirmModal" hidden>
+  <div class="modal-card">
+    <h3>Descartar dúvida?</h3>
+    <p>Você começou a preencher uma dúvida (ou uma resposta) e ainda não enviou. Se sair agora, vai perder o que já foi escrito.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cancelExit()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmExit()">Sair mesmo assim</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="modal-overlay" id="recoveryModal" hidden>
+  <div class="modal-card" id="recoveryCard" style="max-width:400px; text-align:left;"></div>
+</div>
+ 
+<script>
+/* ============================================================
+   BANCO DE DADOS (simulado em memória — não é persistência real)
+   ============================================================ */
+const DB_USERS = [
+  {cpf:'111.111.111-11', senha:'aluno123', nome:'Amanda Souza', tag:'aluno', email:'amanda.souza@escola.edu.br', dataNascimento:'2008-04-12', ultimoAcesso:null, log:[]},
+  {cpf:'444.444.444-44', senha:'aluno123', nome:'Bruno Tanaka', tag:'aluno', email:'bruno.tanaka@escola.edu.br', dataNascimento:'2007-11-03', ultimoAcesso:null, log:[]},
+  {cpf:'222.222.222-22', senha:'prof123',  nome:'Prof. Renata Souza', tag:'professor', email:'renata.souza@escola.edu.br', dataNascimento:'1988-06-21', ultimoAcesso:null, log:[]},
+  {cpf:'333.333.333-33', senha:'admin123', nome:'Carlos Mendes', tag:'admin', email:'carlos.mendes@escola.edu.br', dataNascimento:'1982-02-15', ultimoAcesso:null, log:[]},
+];
+ 
+const LOG_LABELS = {login:'Login', resposta:'Resposta enviada', pdf:'PDF enviado', video:'Vídeo enviado', live:'Aula ao vivo iniciada', notificacao:'Notificação publicada', cadastro:'Cadastro criado', senha:'Senha alterada'};
+function logAtividade(user, tipo, descricao){
+  user.log.unshift({tipo, descricao, data:new Date()});
+}
+ 
+let currentUser = null;
+ 
+const ROLE_LABEL = {aluno:'Aluno', professor:'Professor / Monitor', admin:'Administrador'};
+ 
+/* ---------------- máscara de CPF ---------------- */
+function maskCpf(el){
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  else if(v.length>6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+  else if(v.length>3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+  el.value = v;
+}
+ 
+/* ---------------- recuperação de senha ---------------- */
+let recoveryState = null;
+ 
+function gerarSenhaForte(){
+  const maiusc='ABCDEFGHJKLMNPQRSTUVWXYZ', minusc='abcdefghijkmnpqrstuvwxyz', nums='23456789', simb='!@#$%*';
+  const pick = (set,n) => { let s=''; for(let i=0;i<n;i++) s+=set[Math.floor(Math.random()*set.length)]; return s; };
+  return (pick(maiusc,2)+pick(minusc,4)+pick(nums,3)+pick(simb,1)).split('').sort(()=>Math.random()-0.5).join('');
+}
+ 
+function abrirRecuperacao(){
+  recoveryState = {step:'email'};
+  document.getElementById('recoveryModal').hidden = false;
+  renderRecoveryStep();
+}
+function fecharRecuperacao(){
+  document.getElementById('recoveryModal').hidden = true;
+  recoveryState = null;
+}
+function renderRecoveryStep(){
+  const card = document.getElementById('recoveryCard');
+  if(recoveryState.step === 'email'){
+    card.innerHTML = `
+      <h3>Esqueci minha senha</h3>
+      <p>Informe o e-mail cadastrado na sua conta. Vamos enviar um código de verificação de 6 números.</p>
+      <div class="error-msg" id="recErr"></div>
+      <div class="field"><label for="recEmail">E-mail</label><input type="text" id="recEmail" placeholder="seu.email@escola.edu.br"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="fecharRecuperacao()">Cancelar</button>
+        <button class="btn btn-primary" style="width:auto;" onclick="enviarCodigoRecuperacao()">Enviar código</button>
+      </div>`;
+  } else if(recoveryState.step === 'code'){
+    card.innerHTML = `
+      <h3>Digite o código</h3>
+      <p>Enviamos um código de 6 números para <b>${escapeHtml(recoveryState.user.email)}</b>.</p>
+      <p style="font-size:11.5px;color:var(--muted);">(Simulação: este protótipo não tem um servidor de e-mail real. Para teste, o código gerado é <b style="color:var(--brass)">${recoveryState.code}</b>.)</p>
+      <div class="error-msg" id="recErr"></div>
+      <div class="field"><label for="recCode">Código de verificação</label><input type="text" id="recCode" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="fecharRecuperacao()">Cancelar</button>
+        <button class="btn btn-primary" style="width:auto;" onclick="validarCodigoRecuperacao()">Confirmar código</button>
+      </div>`;
+  } else if(recoveryState.step === 'newpass'){
+    if(!recoveryState.sugestao) recoveryState.sugestao = gerarSenhaForte();
+    card.innerHTML = `
+      <h3>Crie uma nova senha</h3>
+      <p>Recomendamos uma senha forte. É opcional usar a sugestão abaixo.</p>
+      <div class="error-msg" id="recErr"></div>
+      <div class="preview-chip" style="margin-bottom:14px;">
+        <span class="mono">${recoveryState.sugestao}</span>
+        <button class="btn btn-ghost" style="width:auto;padding:6px 10px;font-size:11.5px;" onclick="usarSenhaSugerida()">Usar sugestão</button>
+      </div>
+      <div class="field"><label for="recNovaSenha">Nova senha</label><input type="password" id="recNovaSenha" placeholder="••••••••"></div>
+      <div class="field"><label for="recConfirmaSenha">Confirmar nova senha</label><input type="password" id="recConfirmaSenha" placeholder="••••••••"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="fecharRecuperacao()">Cancelar</button>
+        <button class="btn btn-primary" style="width:auto;" onclick="salvarNovaSenha()">Salvar nova senha</button>
+      </div>`;
+  }
+}
+function enviarCodigoRecuperacao(){
+  const email = document.getElementById('recEmail').value.trim().toLowerCase();
+  const err = document.getElementById('recErr');
+  const user = DB_USERS.find(u => (u.email||'').toLowerCase() === email);
+  if(!user){ err.textContent = 'Não encontramos nenhuma conta com esse e-mail.'; err.classList.add('show'); return; }
+  recoveryState.user = user;
+  recoveryState.code = String(Math.floor(100000 + Math.random()*900000));
+  recoveryState.step = 'code';
+  renderRecoveryStep();
+}
+function validarCodigoRecuperacao(){
+  const code = document.getElementById('recCode').value.trim();
+  const err = document.getElementById('recErr');
+  if(code !== recoveryState.code){ err.textContent = 'Código incorreto. Verifique e tente novamente.'; err.classList.add('show'); return; }
+  recoveryState.step = 'newpass';
+  renderRecoveryStep();
+}
+function usarSenhaSugerida(){
+  document.getElementById('recNovaSenha').value = recoveryState.sugestao;
+  document.getElementById('recConfirmaSenha').value = recoveryState.sugestao;
+}
+function salvarNovaSenha(){
+  const a = document.getElementById('recNovaSenha').value;
+  const b = document.getElementById('recConfirmaSenha').value;
+  const err = document.getElementById('recErr');
+  if(!a || !b){ err.textContent = 'Preencha os dois campos de senha.'; err.classList.add('show'); return; }
+  if(a.length < 6){ err.textContent = 'A senha deve ter pelo menos 6 caracteres.'; err.classList.add('show'); return; }
+  if(a !== b){ err.textContent = 'As senhas não coincidem.'; err.classList.add('show'); return; }
+  recoveryState.user.senha = a;
+  logAtividade(recoveryState.user, 'senha', 'Alterou a própria senha via recuperação por e-mail');
+  fecharRecuperacao();
+  showToast('Senha alterada com sucesso. Faça login com a nova senha.', 'success');
+}
+ 
+/* ---------------- login ---------------- */
+function fazerLogin(){
+  const cpf = document.getElementById('loginCpf').value.trim();
+  const senha = document.getElementById('loginSenha').value;
+  const err = document.getElementById('loginError');
+ 
+  const user = DB_USERS.find(u => u.cpf === cpf && u.senha === senha);
+  if(!user){
+    err.textContent = 'CPF ou senha inválidos.';
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  currentUser = user;
+  user.ultimoAcesso = new Date();
+  logAtividade(user, 'login', 'Login realizado');
+ 
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('userName').textContent = user.nome;
+  const badge = document.getElementById('roleBadge');
+  badge.textContent = ROLE_LABEL[user.tag];
+  badge.className = 'role-badge ' + user.tag;
+  document.getElementById('tileUsuarios').style.display = (user.tag==='admin') ? 'block' : 'none';
+ 
+  goHome();
+  renderAll();
+}
+ 
+function fazerLogout(){
+  currentUser = null;
+  document.getElementById('loginCpf').value = '';
+  document.getElementById('loginSenha').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+ 
+/* ---------------- navegação interna (sem sair da página) ---------------- */
+function openPage(id, label){
+  document.getElementById('loaderLabel').textContent = label;
+  document.getElementById('loaderOverlay').classList.add('show');
+  setTimeout(()=>{
+    document.querySelectorAll('.app-page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    document.getElementById('loaderOverlay').classList.remove('show');
+    window.scrollTo({top:0, behavior:'instant'});
+    if(id==='monitoria') renderMonitoria();
+    if(id==='live') renderLive();
+    if(id==='gravadas') renderGravadas();
+    if(id==='apostila') renderApostila();
+    if(id==='notif') { renderNotif(); document.getElementById('notifBadgeHome').style.display='none'; }
+    if(id==='usuarios') renderUsuarios();
+  }, 2000);
+}
+function goHome(){
+  document.querySelectorAll('.app-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-home').classList.add('active');
+  window.scrollTo({top:0, behavior:'instant'});
+}
+ 
+/* ---------------- confirmação de saída com progresso não salvo ---------------- */
+let pendingAction = null;
+ 
+function hasUnsavedMonitoria(){
+  if(!document.getElementById('page-monitoria').classList.contains('active')) return false;
+  if(!currentUser) return false;
+  if(currentUser.tag === 'aluno'){
+    const n = document.getElementById('numQuestao');
+    if(!n) return false;
+    const campos = [n.value, document.getElementById('materiaSel').value, document.getElementById('apostilaTxt').value, document.getElementById('mensagemAluno').value];
+    if(campos.some(v => v && v.trim() !== '')) return true;
+    if(fotosTemp['aluno']) return true;
+    return false;
+  } else {
+    const areas = document.querySelectorAll('[id^="respTexto-"]');
+    for(const a of areas){ if(a.value.trim() !== '') return true; }
+    return Object.keys(fotosTemp).some(k => k.startsWith('mon-'));
+  }
+}
+ 
+function tryGoHome(){
+  if(hasUnsavedMonitoria()){ pendingAction = 'home'; document.getElementById('confirmModal').hidden = false; return; }
+  goHome();
+}
+function tryLogout(){
+  if(hasUnsavedMonitoria()){ pendingAction = 'logout'; document.getElementById('confirmModal').hidden = false; return; }
+  fazerLogout();
+}
+function cancelExit(){
+  document.getElementById('confirmModal').hidden = true;
+  pendingAction = null;
+}
+function confirmExit(){
+  document.getElementById('confirmModal').hidden = true;
+  if(pendingAction === 'home') goHome();
+  if(pendingAction === 'logout') fazerLogout();
+  pendingAction = null;
+}
+ 
+/* ============================================================
+   FILTRO DE LINGUAGEM OFENSIVA
+   ============================================================ */
+const PALAVRAS_BLOQUEADAS = ['idiota','burro','burra','imbecil','estupido','estúpido','babaca','otario','otário','inutil','inútil','lixo'];
+function contemOfensa(texto){
+  const t = (texto || '').toLowerCase();
+  return PALAVRAS_BLOQUEADAS.some(p => t.includes(p));
+}
+ 
+/* ============================================================
+   MONITORIA
+   ============================================================ */
+let seq = 4;
+let duvidas = [
+  {id:1, autor:'Bruno Tanaka', numero:'07', materia:'Matemática', apostila:'Apostila 2 — Módulo 4',
+   mensagem:'Não entendi por que a fórmula de Bhaskara dá duas respostas negativas nessa questão.',
+   foto:null, criadaEm:new Date(Date.now()-1000*60*60*30), status:'respondida',
+   resposta:{explicacao:'O delta é positivo, então realmente existem duas raízes reais. Como os coeficientes b e c têm o mesmo sinal de a, as duas raízes ficam negativas — isso é esperado, não é erro de cálculo.', foto:null, autor:'Prof. Renata Souza', respondidaEm:new Date(Date.now()-1000*60*60*4)}},
+  {id:2, autor:'Amanda Souza', numero:'14', materia:'Química', apostila:'Apostila 1 — Módulo 6',
+   mensagem:'Fiquei com dúvida em como balancear essa equação, mando o print do meu cálculo.',
+   foto:null, criadaEm:new Date(Date.now()-1000*60*60*5), status:'em_analise', resposta:null},
+  {id:3, autor:'Bruno Tanaka', numero:'22', materia:'Física', apostila:'Apostila 4 — Módulo 1',
+   mensagem:'Não sei qual fórmula de cinemática usar nesse enunciado.',
+   foto:null, criadaEm:new Date(Date.now()-1000*60*30), status:'enviada', resposta:null},
+];
+ 
+let openDuvidaId = null;
+const fotosTemp = {};
+const STATUS_LABEL = {enviada:'Enviada', em_analise:'Em análise', respondida:'Respondida'};
+function sealText(status){ return status==='respondida' ? 'OK' : status==='em_analise' ? '24H–5D' : 'NOVA'; }
+function fmt(d){ return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function addBusinessDays(date, days){ const d=new Date(date); let added=0; while(added<days){ d.setDate(d.getDate()+1); const day=d.getDay(); if(day!==0 && day!==6) added++; } return d; }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+ 
+function renderMonitoria(){
+  const title = document.getElementById('monTitle');
+  const sub = document.getElementById('monSub');
+  const box = document.getElementById('monitoriaContent');
+ 
+  if(currentUser.tag === 'aluno'){
+    title.textContent = 'Monitoria';
+    sub.textContent = 'Envie sua dúvida e acompanhe as respostas da equipe.';
+    box.innerHTML = `
+      <div class="card">
+        <div class="error-msg" id="alunoError"></div>
+        <div class="row-3">
+          <div class="field"><label for="numQuestao">Nº da questão</label><input type="text" id="numQuestao" placeholder="Ex.: 12"></div>
+          <div class="field"><label for="materiaSel">Matéria</label>
+            <select id="materiaSel"><option value="">Selecione</option>
+              <option>Matemática</option><option>Português</option><option>Física</option><option>Química</option>
+              <option>Biologia</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Redação</option>
+            </select>
+          </div>
+          <div class="field"><label for="apostilaTxt">Apostila</label><input type="text" id="apostilaTxt" placeholder="Ex.: Apostila 3 — Módulo 2"></div>
+        </div>
+        <div class="field"><label for="mensagemAluno">Explique sua dúvida por escrito</label><textarea id="mensagemAluno" placeholder="Descreva o que você não entendeu..."></textarea></div>
+        <div class="field">
+          <label>Foto do cálculo (opcional)</label>
+          <label class="file-btn" for="fotoAluno">📎 Anexar foto</label>
+          <input type="file" id="fotoAluno" accept="image/*" style="display:none" onchange="handleFotoChange(event,'aluno')">
+          <div id="fotoAlunoPreview"></div>
+        </div>
+        <button class="btn btn-primary" style="width:auto;" onclick="enviarDuvida()">Enviar dúvida à monitoria</button>
+      </div>
+      <div class="section-head"><h3>Minhas dúvidas</h3><span id="countAluno"></span></div>
+      <div id="listaAluno"></div>`;
+    renderListaAluno();
+  } else {
+    title.textContent = 'Fila da monitoria';
+    sub.textContent = 'Dúvidas de todos os alunos, das mais recentes às mais antigas.';
+    box.innerHTML = `
+      <div class="section-head"><h3>Dúvidas recebidas</h3><span id="countMon"></span></div>
+      <div id="listaMonitoria"></div>`;
+    renderListaMonitoria();
+  }
+}
+ 
+function handleFotoChange(evt, key){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    fotosTemp[key] = {dataUrl:e.target.result, status:'checking', motivo:''};
+    renderFotoPreview(key);
+    checkImageAI(e.target.result, file.type || 'image/jpeg', key);
+  };
+  reader.readAsDataURL(file);
+}
+ 
+async function checkImageAI(dataUrl, mediaType, key){
+  const base64 = dataUrl.split(',')[1];
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            {type:"image", source:{type:"base64", media_type: mediaType, data: base64}},
+            {type:"text", text:"Esta imagem foi enviada em um portal escolar de dúvidas, onde só é permitido anexar fotos de cálculos, contas, fórmulas ou anotações de estudo (manuscritas ou digitadas). Responda SOMENTE com um JSON válido, sem markdown e sem texto antes ou depois, exatamente neste formato: {\"eh_calculo\": true, \"motivo\": \"...\"}. Marque \"eh_calculo\" como false se a imagem mostrar qualquer coisa que não seja um cálculo/anotação de estudo (por exemplo: pessoas, objetos do dia a dia, paisagens, plantas, animais, telas de outros aplicativos etc.). O campo \"motivo\" deve ser uma frase curta em português explicando o que foi identificado na imagem."}
+          ]
+        }]
+      })
+    });
+    const data = await response.json();
+    const textOut = (data.content || []).map(b => b.text || '').join('');
+    const clean = textOut.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    if(!fotosTemp[key]) return;
+    fotosTemp[key].status = parsed.eh_calculo ? 'ok' : 'warning';
+    fotosTemp[key].motivo = parsed.motivo || '';
+  }catch(err){
+    if(!fotosTemp[key]) return;
+    fotosTemp[key].status = 'error';
+    fotosTemp[key].motivo = '';
+  }
+  renderFotoPreview(key);
+}
+ 
+function renderFotoPreview(key){
+  const el = document.getElementById(key==='aluno' ? 'fotoAlunoPreview' : 'fotoMonitoriaPreview');
+  if(!el) return;
+  const f = fotosTemp[key];
+  if(!f){ el.innerHTML=''; return; }
+  let statusHtml;
+  if(f.status==='checking') statusHtml = `<span class="ai-status checking"><span class="dot pulse"></span> IA analisando conteúdo…</span>`;
+  else if(f.status==='ok') statusHtml = `<span class="ai-status ok"><span class="dot"></span> Verificado · conteúdo de cálculo</span>`;
+  else if(f.status==='warning') statusHtml = `<span class="ai-status warning">⚠ Não identificado como cálculo</span>`;
+  else statusHtml = `<span class="ai-status error">Não foi possível verificar agora</span>`;
+  el.innerHTML = `<div class="preview-chip"><div style="display:flex;align-items:center;gap:10px;"><img src="${f.dataUrl}"><span>Imagem anexada</span></div>${statusHtml}</div>
+    ${f.status==='warning' && f.motivo ? `<div style="font-size:11.5px;color:var(--wine);margin-top:6px;">${escapeHtml(f.motivo)}</div>` : ''}`;
+}
+ 
+function enviarDuvida(){
+  const numero = document.getElementById('numQuestao').value.trim();
+  const materia = document.getElementById('materiaSel').value;
+  const apostila = document.getElementById('apostilaTxt').value.trim();
+  const mensagem = document.getElementById('mensagemAluno').value.trim();
+  const errBox = document.getElementById('alunoError');
+  if(!numero || !materia || !apostila || !mensagem){
+    errBox.textContent = 'Preencha o número da questão, a matéria, a apostila e a explicação da dúvida.'; errBox.classList.add('show'); return;
+  }
+  if(contemOfensa(mensagem)){ errBox.textContent = 'Sua mensagem contém linguagem ofensiva e não pode ser enviada.'; errBox.classList.add('show'); return; }
+  if(fotosTemp['aluno'] && fotosTemp['aluno'].status==='checking'){ errBox.textContent = 'Aguarde a verificação da imagem terminar antes de enviar.'; errBox.classList.add('show'); return; }
+  if(fotosTemp['aluno'] && fotosTemp['aluno'].status==='warning'){ errBox.textContent = 'A foto anexada não foi identificada como um cálculo. Remova ou substitua a imagem antes de enviar.'; errBox.classList.add('show'); return; }
+  errBox.classList.remove('show');
+  duvidas.unshift({id:seq++, autor:currentUser.nome, numero, materia, apostila, mensagem, foto: fotosTemp['aluno']?fotosTemp['aluno'].dataUrl:null, criadaEm:new Date(), status:'enviada', resposta:null});
+  document.getElementById('numQuestao').value=''; document.getElementById('materiaSel').value=''; document.getElementById('apostilaTxt').value=''; document.getElementById('mensagemAluno').value='';
+  delete fotosTemp['aluno']; renderFotoPreview('aluno');
+  renderListaAluno();
+}
+ 
+function renderListaAluno(){
+  const minhas = duvidas.filter(d=>d.autor===currentUser.nome);
+  const el = document.getElementById('listaAluno');
+  document.getElementById('countAluno').textContent = minhas.length + ' dúvida(s)';
+  el.innerHTML = minhas.length===0 ? `<div class="empty">Você ainda não enviou nenhuma dúvida.</div>` : minhas.map(renderDuvidaCardAluno).join('');
+}
+function renderDuvidaCardAluno(d){
+  const open = openDuvidaId===d.id;
+  return `<div class="duvida ${open?'open':''}">
+    <div class="duvida-head" onclick="toggleDuvida(${d.id})">
+      <div class="seal"><span>${sealText(d.status)}</span></div>
+      <div class="duvida-meta"><div class="breadcrumb">Questão ${escapeHtml(d.numero)}<span class="sep">›</span>${escapeHtml(d.materia)}<span class="sep">›</span>${escapeHtml(d.apostila)}</div>
+      <div class="sub">Enviada em ${fmt(d.criadaEm)}</div></div>
+      <span class="status-pill status-${d.status}">${STATUS_LABEL[d.status]}</span>
+    </div>
+    <div class="duvida-body"><div class="duvida-body-inner">
+      <p class="block-label">Sua mensagem</p><div class="msg-box">${escapeHtml(d.mensagem)}</div>
+      ${d.foto?`<p class="block-label">Foto enviada</p><img class="photo-thumb" src="${d.foto}">`:''}
+      ${d.resposta ? `<div class="resposta-box"><div class="who">${escapeHtml(d.resposta.autor)} · ${fmt(d.resposta.respondidaEm)}</div><div>${escapeHtml(d.resposta.explicacao)}</div>${d.resposta.foto?`<img class="photo-thumb" style="margin-top:10px" src="${d.resposta.foto}">`:''}</div>`
+      : `<p style="font-size:11.5px;color:var(--muted);margin-top:4px;">Prazo estimado: entre ${fmt(new Date(d.criadaEm.getTime()+1000*60*60*24))} e ${fmt(addBusinessDays(d.criadaEm,5))}.</p>`}
+    </div></div></div>`;
+}
+ 
+function renderListaMonitoria(){
+  const ordenadas = duvidas.slice().sort((a,b)=> b.criadaEm - a.criadaEm);
+  document.getElementById('countMon').textContent = duvidas.filter(d=>d.status!=='respondida').length + ' pendente(s) de ' + duvidas.length;
+  document.getElementById('listaMonitoria').innerHTML = ordenadas.length===0 ? `<div class="empty">Nenhuma dúvida na fila.</div>` : ordenadas.map(renderDuvidaCardMonitoria).join('');
+}
+function renderDuvidaCardMonitoria(d){
+  const open = openDuvidaId===d.id;
+  return `<div class="duvida ${open?'open':''}">
+    <div class="duvida-head" onclick="toggleDuvida(${d.id})">
+      <div class="seal"><span>${sealText(d.status)}</span></div>
+      <div class="duvida-meta"><div class="breadcrumb">Questão ${escapeHtml(d.numero)}<span class="sep">›</span>${escapeHtml(d.materia)}<span class="sep">›</span>${escapeHtml(d.apostila)}</div>
+      <div class="sub">${escapeHtml(d.autor)} · enviada em ${fmt(d.criadaEm)} · resposta até ${fmt(addBusinessDays(d.criadaEm,5))}</div></div>
+      <span class="status-pill status-${d.status}">${STATUS_LABEL[d.status]}</span>
+    </div>
+    <div class="duvida-body"><div class="duvida-body-inner">
+      <p class="block-label">Mensagem do aluno</p><div class="msg-box">${escapeHtml(d.mensagem)}</div>
+      ${d.foto?`<p class="block-label">Foto enviada pelo aluno</p><img class="photo-thumb" src="${d.foto}">`:''}
+      ${d.status!=='respondida' ? `
+        ${d.status==='enviada' ? `<button class="btn btn-ghost" style="margin-bottom:14px" onclick="event.stopPropagation();marcarEmAnalise(${d.id})">Marcar como em análise</button>` : ''}
+        <p class="block-label">Responder dúvida</p>
+        <div class="error-msg" id="respError-${d.id}"></div>
+        <textarea id="respTexto-${d.id}" placeholder="Explique a lógica por trás da questão..." style="margin-bottom:10px;"></textarea>
+        <label class="file-btn" for="fotoMon-${d.id}">📎 Anexar cálculo (foto)</label>
+        <input type="file" id="fotoMon-${d.id}" accept="image/*" style="display:none" onchange="handleFotoChange(event,'mon-${d.id}')">
+        <div id="fotoMonitoriaPreview"></div><br>
+        <button class="btn btn-primary" style="width:auto;" onclick="event.stopPropagation();enviarResposta(${d.id})">Enviar resposta ao aluno</button>`
+      : `<div class="resposta-box"><div class="who">${escapeHtml(d.resposta.autor)} · ${fmt(d.resposta.respondidaEm)}</div><div>${escapeHtml(d.resposta.explicacao)}</div>${d.resposta.foto?`<img class="photo-thumb" style="margin-top:10px" src="${d.resposta.foto}">`:''}</div>`}
+    </div></div></div>`;
+}
+function toggleDuvida(id){
+  openDuvidaId = (openDuvidaId===id) ? null : id;
+  if(currentUser.tag==='aluno') renderListaAluno(); else renderListaMonitoria();
+}
+function marcarEmAnalise(id){ const d = duvidas.find(x=>x.id===id); if(d.status==='enviada') d.status='em_analise'; renderListaMonitoria(); }
+function enviarResposta(id){
+  const explicacao = document.getElementById('respTexto-'+id).value.trim();
+  const errBox = document.getElementById('respError-'+id);
+  if(!explicacao){ errBox.textContent='Escreva a explicação da lógica antes de enviar.'; errBox.classList.add('show'); return; }
+  if(contemOfensa(explicacao)){ errBox.textContent='Essa resposta contém linguagem ofensiva e não pode ser enviada.'; errBox.classList.add('show'); return; }
+  if(fotosTemp['mon-'+id] && fotosTemp['mon-'+id].status==='checking'){ errBox.textContent='Aguarde a verificação da imagem terminar antes de enviar.'; errBox.classList.add('show'); return; }
+  if(fotosTemp['mon-'+id] && fotosTemp['mon-'+id].status==='warning'){ errBox.textContent='A foto anexada não foi identificada como um cálculo. Remova ou substitua a imagem antes de enviar.'; errBox.classList.add('show'); return; }
+  errBox.classList.remove('show');
+  const d = duvidas.find(x=>x.id===id);
+  d.status='respondida';
+  d.resposta = {explicacao, foto: fotosTemp['mon-'+id]?fotosTemp['mon-'+id].dataUrl:null, autor: currentUser.nome, respondidaEm:new Date()};
+  logAtividade(currentUser, 'resposta', `Respondeu à dúvida de ${d.autor} (Questão ${d.numero} — ${d.materia})` + (fotosTemp['mon-'+id] ? ' · com foto anexada' : ''));
+  delete fotosTemp['mon-'+id];
+  openDuvidaId = null;
+  renderListaMonitoria();
+}
+ 
+/* ============================================================
+   AULAS AO VIVO
+   ============================================================ */
+function addDays(base, n){ const d=new Date(base); d.setDate(d.getDate()+n); return d; }
+const today = new Date();
+let agenda = [
+  { offset:0, classes:[
+    {hora:'08:00', materia:'Redação', professor:'Prof. Camila Reis', status:'encerrada'},
+    {hora:'19:00', materia:'Física', professor:'Prof. Renata Souza', status:'agendada'},
+  ]},
+  { offset:1, classes:[
+    {hora:'09:30', materia:'Matemática', professor:'Prof. André Lima', status:'agendada'},
+    {hora:'19:00', materia:'Química', professor:'Prof. Vinícius Costa', status:'agendada'},
+  ]},
+  { offset:2, classes:[
+    {hora:'19:00', materia:'Biologia', professor:'Prof. Marina Alves', status:'agendada'},
+  ]},
+];
+const STATUS_TAG = {ao_vivo:`<span class="dot pulse"></span> Ao vivo agora`, agendada:`Agendada`, encerrada:`Encerrada`};
+function dayLabel(offset){
+  const d = addDays(today, offset);
+  const prefix = offset===0 ? 'Hoje' : offset===1 ? 'Amanhã' : d.toLocaleDateString('pt-BR',{weekday:'long'});
+  return {d1: prefix.charAt(0).toUpperCase()+prefix.slice(1), d2: d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
+}
+function renderLive(){
+  const el = document.getElementById('daysContainer');
+  el.innerHTML = agenda.map((day, di) => {
+    const lbl = dayLabel(day.offset);
+    const strips = day.classes.map((c, ci) => {
+      const id = `s-${di}-${ci}`;
+      const mostraTransmissao = c.status==='ao_vivo' && c.youtubeId;
+      return `<div class="strip status-${c.status}" id="${id}" onclick="toggleStrip('${id}')">
+          <span class="time">${c.hora}</span>
+          <div class="info"><div class="subject" ${currentUser.tag==='admin'?`contenteditable="true" onblur="editAgenda(${di},${ci},'materia',this.textContent)" onclick="event.stopPropagation()"`:''}>${c.materia}</div>
+          <div class="prof" ${currentUser.tag==='admin'?`contenteditable="true" onblur="editAgenda(${di},${ci},'professor',this.textContent)" onclick="event.stopPropagation()"`:''}>${c.professor}</div></div>
+          <span class="status-tag">${STATUS_TAG[c.status]}</span>
+          ${currentUser.tag==='admin'?`<button class="del-x" onclick="event.stopPropagation();delAgenda(${di},${ci})">✕</button>`:''}
+        </div>
+        <div class="detail">
+          <div><b>${c.materia}</b> com ${c.professor}</div>
+          <div style="margin-top:4px;">Duração prevista: 50 minutos</div>
+          ${c.status==='ao_vivo'
+            ? (c.youtubeId
+                ? `<div class="yt-wrap">
+                     <iframe class="yt-video" src="https://www.youtube.com/embed/${c.youtubeId}?autoplay=0" title="Transmissão ao vivo" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                     <iframe class="yt-chat" src="https://www.youtube.com/live_chat?v=${c.youtubeId}&embed_domain=${location.hostname||'localhost'}" title="Chat ao vivo"></iframe>
+                   </div>`
+                : `<button class="cta enter" onclick="event.stopPropagation()">Entrar na aula</button>`)
+              + (currentUser.tag==='admin'?`<button class="cta end" onclick="event.stopPropagation();encerrarLive(${di},${ci})">Encerrar transmissão</button>`:'')
+            : c.status==='agendada' ? `<button class="cta wait" onclick="event.stopPropagation()">Você será avisado quando começar</button>`
+            : `<button class="cta wait" onclick="event.stopPropagation()">Aula encerrada — veja a gravação</button>`}
+        </div>`;
+    }).join('');
+    return `<div class="day-block"><div class="day-label"><span class="d1">${lbl.d1}</span><span class="d2">${lbl.d2}</span></div><div class="stack">${strips}</div></div>`;
+  }).join('');
+ 
+  const adminEl = document.getElementById('liveAdminPanel');
+  if(currentUser.tag==='admin'){
+    adminEl.innerHTML = `<div class="admin-panel"><span class="tag-admin">Painel do administrador</span>
+      <div class="row-3">
+        <div class="field"><label>Matéria</label><input type="text" id="liveMateria" placeholder="Ex.: Geografia"></div>
+        <div class="field"><label>Professor</label><input type="text" id="liveProf" placeholder="Ex.: Prof. João Paiva"></div>
+        <div class="field"><label>Horário</label><input type="text" id="liveHora" placeholder="Ex.: 20:00"></div>
+      </div>
+      <div class="field"><label>Link da live não listada do YouTube</label><input type="text" id="liveYoutubeLink" placeholder="https://youtube.com/watch?v=..."></div>
+      <button class="btn btn-primary" style="width:auto;" onclick="iniciarLive()">Iniciar aula ao vivo agora</button>
+    </div>`;
+  } else { adminEl.innerHTML=''; }
+}
+function toggleStrip(id){ document.getElementById(id).classList.toggle('expanded'); }
+function editAgenda(di,ci,field,value){ agenda[di].classes[ci][field] = value.trim(); }
+function delAgenda(di,ci){ agenda[di].classes.splice(ci,1); renderLive(); }
+function encerrarLive(di,ci){ agenda[di].classes[ci].status='encerrada'; renderLive(); }
+ 
+function extractYouTubeId(url){
+  if(!url) return null;
+  const padroes = [
+    /youtu\.be\/([a-zA-Z0-9_-]{6,})/,
+    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{6,})/,
+    /youtube\.com\/live\/([a-zA-Z0-9_-]{6,})/,
+    /youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/,
+  ];
+  for(const p of padroes){ const m = url.match(p); if(m) return m[1]; }
+  return null;
+}
+ 
+function iniciarLive(){
+  const materia = document.getElementById('liveMateria').value.trim();
+  const prof = document.getElementById('liveProf').value.trim();
+  const hora = document.getElementById('liveHora').value.trim() || 'Agora';
+  const link = document.getElementById('liveYoutubeLink').value.trim();
+  if(!materia || !prof) return;
+  const youtubeId = extractYouTubeId(link);
+  if(link && !youtubeId){ showToast('Não foi possível identificar o link do YouTube. Confira o link e tente novamente.', 'error'); return; }
+  agenda[0].classes.push({hora, materia, professor:prof, status:'ao_vivo', youtubeId});
+  logAtividade(currentUser, 'live', `Iniciou aula ao vivo de ${materia} com ${prof}` + (youtubeId ? ' (com transmissão do YouTube)' : ''));
+  renderLive();
+}
+ 
+/* ============================================================
+   AULAS GRAVADAS
+   ============================================================ */
+let materiasGravadas = [
+  { nome:'Matemática', aulas:[{titulo:'Funções do 2º grau — parte 1', data:'02/08', duracao:'48 min'},{titulo:'Funções do 2º grau — parte 2', data:'05/08', duracao:'44 min'},{titulo:'Progressão aritmética', data:'09/08', duracao:'51 min'}]},
+  { nome:'Física', aulas:[{titulo:'Cinemática: MRU e MRUV', data:'03/08', duracao:'50 min'},{titulo:'Leis de Newton', data:'08/08', duracao:'47 min'}]},
+  { nome:'Química', aulas:[{titulo:'Balanceamento de equações', data:'04/08', duracao:'45 min'},{titulo:'Ligações químicas', data:'11/08', duracao:'49 min'}]},
+  { nome:'Biologia', aulas:[{titulo:'Genética mendeliana', data:'06/08', duracao:'46 min'}]},
+  { nome:'História', aulas:[{titulo:'Revolução Industrial', data:'01/08', duracao:'42 min'},{titulo:'Era Vargas', data:'07/08', duracao:'53 min'}]},
+  { nome:'Português', aulas:[{titulo:'Figuras de linguagem', data:'05/08', duracao:'40 min'}]},
+];
+let activeSubjectG = null;
+function renderGravadas(){
+  document.getElementById('player').classList.remove('show');
+  document.getElementById('subjectsGravadas').innerHTML = materiasGravadas.map((m,i) => `
+    <div class="subject-card ${activeSubjectG===i?'active':''}" onclick="selectSubjectG(${i})">
+      <div class="name">${m.nome}</div><div class="count">${m.aulas.length} aula(s)</div>
+    </div>`).join('');
+  renderRecPanel();
+}
+function selectSubjectG(i){
+  activeSubjectG = (activeSubjectG===i) ? null : i;
+  renderGravadas();
+}
+function renderRecPanel(){
+  const panel = document.getElementById('recPanel');
+  if(activeSubjectG===null){ panel.classList.remove('show'); panel.innerHTML=''; return; }
+  const m = materiasGravadas[activeSubjectG];
+  panel.classList.add('show');
+  panel.innerHTML = `<div class="ph">Gravações de ${m.nome}</div>` +
+    m.aulas.map((a,ai) => `
+    <div class="rec-item">
+      <span class="play-ico" onclick="playRec(${activeSubjectG},${ai})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 8.5 16 12 10 15.5Z" fill="currentColor" stroke="none"/></svg></span>
+      <span class="rtitle" onclick="playRec(${activeSubjectG},${ai})" ${currentUser.tag==='admin'?`contenteditable="true" onblur="editRec(${activeSubjectG},${ai},this.textContent)"`:''}>${a.titulo}</span>
+      <span class="rmeta">${a.data} · ${a.duracao}</span>
+      ${currentUser.tag==='admin'?`<button class="del-x" onclick="delRec(${activeSubjectG},${ai})">✕</button>`:''}
+    </div>`).join('') +
+    (currentUser.tag==='admin' ? `
+    <div class="add-row">
+      <button class="file-btn" style="margin-bottom:0;" onclick="triggerVideoPicker(${activeSubjectG})">📁 Subir vídeo (abrir gerenciador de arquivos)</button>
+    </div>` : '');
+}
+function playRec(mi, ai){
+  const m = materiasGravadas[mi]; const a = m.aulas[ai];
+  document.getElementById('playerTitle').textContent = a.titulo;
+  document.getElementById('playerSub').textContent = `${m.nome} · gravada em ${a.data} · ${a.duracao}`;
+  const screen = document.getElementById('playerScreen');
+  screen.innerHTML = a.videoUrl
+    ? `<video src="${a.videoUrl}" controls style="width:100%;height:100%;border-radius:9px;object-fit:cover;"></video>`
+    : `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12 10 15.5Z" fill="currentColor" stroke="none"/></svg>`;
+  document.getElementById('player').classList.add('show');
+  document.getElementById('player').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function editRec(mi, ai, value){ materiasGravadas[mi].aulas[ai].titulo = value.trim(); }
+function delRec(mi, ai){ materiasGravadas[mi].aulas.splice(ai,1); renderGravadas(); renderRecPanel(); }
+ 
+let pendingVideoSubject = null;
+function triggerVideoPicker(mi){
+  pendingVideoSubject = mi;
+  document.getElementById('videoFileInput').click();
+}
+async function onVideoFileSelected(evt){
+  const file = evt.target.files[0];
+  evt.target.value = '';
+  if(!file || pendingVideoSubject===null) return;
+  const mi = pendingVideoSubject;
+  showToast('Verificando conteúdo do vídeo com IA…', 'info');
+  try{
+    const frameDataUrl = await extractVideoFrame(file);
+    const base64 = frameDataUrl.split(',')[1];
+    const resultado = await checkAdminContentAI(
+      {type:"image", source:{type:"base64", media_type:"image/jpeg", data:base64}},
+      `quadro extraído do vídeo "${file.name}"`
+    );
+    if(resultado.aprovado === false){
+      showToast('Vídeo reprovado pela IA: ' + resultado.motivo, 'error');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const duracao = window.prompt('Duração do vídeo (ex.: 45 min):', '—') || '—';
+    const hoje = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    const tituloFinal = file.name.replace(/\.[^.]+$/,'');
+    materiasGravadas[mi].aulas.push({titulo:tituloFinal, data:hoje, duracao, videoUrl:url});
+    logAtividade(currentUser, 'video', `Enviou o vídeo "${tituloFinal}" em ${materiasGravadas[mi].nome}`);
+    activeSubjectG = mi;
+    renderGravadas();
+    showToast(resultado.aprovado===null ? 'Vídeo adicionado (verificação automática indisponível agora).' : 'Vídeo verificado e publicado para todos os perfis.', resultado.aprovado===null ? 'info' : 'success');
+  }catch(err){
+    showToast('Não foi possível processar o vídeo para verificação.', 'error');
+  }
+}
+ 
+/* ============================================================
+   APOSTILA — organizada por módulo, e dentro por matéria
+   ============================================================ */
+function novaMateria(nome, atualizado, capitulos){
+  return {nome, atualizado, capitulos: capitulos.map(t => ({titulo:t, url:null}))};
+}
+let modulosApostila = [
+  { nome:'Módulo 1', materias:[
+    novaMateria('Matemática','10/08',['1. Conjuntos e funções']),
+    novaMateria('Física','08/08',['1. Grandezas e unidades']),
+    novaMateria('Química','10/08',['1. Introdução à química']),
+    novaMateria('Biologia','06/08',['1. Citologia']),
+    novaMateria('História','02/08',['1. Pré-história e antiguidade']),
+    novaMateria('Português','05/08',['1. Interpretação de texto']),
+  ]},
+  { nome:'Módulo 2', materias:[
+    novaMateria('Matemática','10/08',['2. Funções do 2º grau']),
+    novaMateria('Física','08/08',['2. Cinemática']),
+    novaMateria('Química','10/08',['2. Ligações químicas']),
+    novaMateria('Biologia','06/08',['2. Genética']),
+    novaMateria('História','02/08',['2. Idade Média']),
+    novaMateria('Português','05/08',['2. Figuras de linguagem']),
+  ]},
+  { nome:'Módulo 3', materias:[
+    novaMateria('Matemática','10/08',['3. Progressões']),
+    novaMateria('Física','08/08',['3. Dinâmica — Leis de Newton']),
+    novaMateria('Química','10/08',['3. Estequiometria']),
+    novaMateria('Biologia','06/08',['3. Ecologia']),
+    novaMateria('História','02/08',['3. Revolução Industrial']),
+    novaMateria('Português','05/08',['3. Gêneros textuais']),
+  ]},
+  { nome:'Módulo 4', materias:[
+    novaMateria('Matemática','10/08',['4. Geometria plana']),
+    novaMateria('Física','08/08',['4. Energia e trabalho']),
+    novaMateria('Química','10/08',['4. Termoquímica']),
+    novaMateria('Biologia','06/08',['4. Fisiologia humana']),
+    novaMateria('História','02/08',['4. Era Vargas']),
+    novaMateria('Português','05/08',['4. Redação dissertativa']),
+  ]},
+  { nome:'Módulo 5', materias:[
+    novaMateria('Matemática','10/08',['5. Estatística e probabilidade']),
+    novaMateria('Física','08/08',['5. Eletricidade']),
+    novaMateria('Química','10/08',['5. Química orgânica']),
+    novaMateria('Biologia','06/08',['5. Evolução']),
+    novaMateria('História','02/08',['5. Guerra Fria']),
+    novaMateria('Português','05/08',['5. Literatura contemporânea']),
+  ]},
+];
+ 
+function renderApostila(){
+  document.getElementById('modulesApostila').innerHTML = modulosApostila.map((mod, mi) => `
+    <div class="module-block" id="mod-${mi}">
+      <div class="module-head" onclick="toggleModulo(${mi})">
+        <span class="name">${mod.nome}</span>
+        <span class="count">${mod.materias.length} matéria(s)</span>
+      </div>
+      <div class="module-body">
+        ${mod.materias.map((m, si) => `
+          <div class="subject-block" id="apo-${mi}-${si}">
+            <div class="subject-head" onclick="event.stopPropagation();toggleApostila(${mi},${si})">
+              <span class="name">${m.nome}</span>
+              <span class="count">${m.capitulos.length} capítulo(s) · atualizado ${m.atualizado}</span>
+            </div>
+            <div class="chapters">
+              ${m.capitulos.map((c,ci) => `
+                <div class="chapter-item">
+                  <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4.5C5 3.7 5.7 3 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5v-15Z"/></svg></span>
+                  ${c.url
+                    ? `<a class="ctitle" href="${c.url}" target="_blank" rel="noopener">${c.titulo}</a>`
+                    : `<span class="ctitle" ${currentUser.tag==='admin'?`contenteditable="true" onblur="editCapitulo(${mi},${si},${ci},this.textContent)"`:''}>${c.titulo}</span>`}
+                  <span class="cmeta">PDF</span>
+                  ${currentUser.tag==='admin'?`<button class="del-x" onclick="event.stopPropagation();delCapitulo(${mi},${si},${ci})">✕</button>`:''}
+                </div>`).join('')}
+              ${currentUser.tag==='admin' ? `
+                <div class="add-row" onclick="event.stopPropagation()">
+                  <button class="file-btn" style="margin-bottom:0;" onclick="triggerPdfPicker(${mi},${si})">📁 Selecionar PDF (abrir gerenciador de arquivos)</button>
+                </div>` : ''}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleModulo(mi){ document.getElementById('mod-'+mi).classList.toggle('open'); }
+function toggleApostila(mi,si){ document.getElementById(`apo-${mi}-${si}`).classList.toggle('open'); }
+function editCapitulo(mi,si,ci,value){ modulosApostila[mi].materias[si].capitulos[ci].titulo = value.trim(); }
+function delCapitulo(mi,si,ci){
+  modulosApostila[mi].materias[si].capitulos.splice(ci,1);
+  renderApostila();
+  document.getElementById('mod-'+mi).classList.add('open');
+  document.getElementById(`apo-${mi}-${si}`).classList.add('open');
+}
+ 
+let pendingPdfTarget = null;
+function triggerPdfPicker(mi,si){
+  pendingPdfTarget = {mi,si};
+  document.getElementById('pdfFileInput').click();
+}
+function onPdfFileSelected(evt){
+  const file = evt.target.files[0];
+  evt.target.value = '';
+  if(!file || !pendingPdfTarget) return;
+  const {mi,si} = pendingPdfTarget;
+  showToast('Verificando conteúdo do PDF com IA…', 'info');
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    const base64 = e.target.result.split(',')[1];
+    const resultado = await checkAdminContentAI(
+      {type:"document", source:{type:"base64", media_type:"application/pdf", data:base64}},
+      `PDF "${file.name}"`
+    );
+    if(resultado.aprovado === false){
+      showToast('PDF reprovado pela IA: ' + resultado.motivo, 'error');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    modulosApostila[mi].materias[si].capitulos.push({titulo:file.name, url});
+    modulosApostila[mi].materias[si].atualizado = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    logAtividade(currentUser, 'pdf', `Enviou o PDF "${file.name}" em ${modulosApostila[mi].nome} / ${modulosApostila[mi].materias[si].nome}`);
+    renderApostila();
+    document.getElementById('mod-'+mi).classList.add('open');
+    document.getElementById(`apo-${mi}-${si}`).classList.add('open');
+    showToast(resultado.aprovado===null ? 'PDF adicionado (verificação automática indisponível agora).' : 'PDF verificado e publicado para todos os perfis.', resultado.aprovado===null ? 'info' : 'success');
+  };
+  reader.readAsDataURL(file);
+}
+ 
+/* ============================================================
+   NOTIFICAÇÕES
+   ============================================================ */
+const eventos = [
+  {tag:'academico', label:'Acadêmico', titulo:'Semana de Provas Bimestrais', resumo:'As avaliações do 2º bimestre acontecem entre os dias 18 e 22/08. O cronograma completo por matéria já está disponível na apostila da turma.', data:'15/08'},
+  {tag:'evento', label:'Evento', titulo:'Feira de Ciências 2026', resumo:'Alunos do 2º e 3º ano apresentaram projetos de física e biologia no pátio principal, com destaque para os trabalhos sobre energias renováveis.', data:'12/08'},
+  {tag:'institucional', label:'Institucional', titulo:'Reforma da biblioteca concluída', resumo:'O novo espaço de estudo individual no 2º andar já está aberto, com salas silenciosas e pontos de energia para notebooks.', data:'10/08'},
+  {tag:'evento', label:'Evento', titulo:'Palestra: Carreiras em Tecnologia', resumo:'Profissionais convidados conversaram com os alunos do ensino médio sobre trilhas de carreira em engenharia e ciência da computação.', data:'07/08'},
+];
+const NOTIF_LABELS = {academico:'Acadêmico', evento:'Evento', institucional:'Institucional'};
+ 
+function renderNotif(){
+  document.getElementById('notifList').innerHTML = eventos.map(e => `
+    <div class="notif-item">
+      <span class="n-tag ${e.tag}">${e.label}</span>
+      <div><div class="n-title">${e.titulo}</div><div class="n-summary">${e.resumo}</div><div class="n-time">${e.data}</div></div>
+    </div>`).join('');
+ 
+  const adminEl = document.getElementById('notifAdminPanel');
+  if(currentUser.tag === 'admin'){
+    adminEl.innerHTML = `
+      <div class="admin-panel" style="margin-top:0; margin-bottom:26px;">
+        <span class="tag-admin">Publicar notificação</span>
+        <div class="row-3">
+          <div class="field"><label for="notifTitulo">Tema</label><input type="text" id="notifTitulo" placeholder="Ex.: Reunião de pais"></div>
+          <div class="field"><label for="notifTipo">Tipo</label>
+            <select id="notifTipo"><option value="academico">Acadêmico</option><option value="evento">Evento</option><option value="institucional">Institucional</option></select>
+          </div>
+          <div class="field"><label for="notifResumo">Resumo</label><input type="text" id="notifResumo" placeholder="Breve resumo do que aconteceu ou vai acontecer"></div>
+        </div>
+        <button class="btn btn-primary" style="width:auto;" onclick="publicarNotificacao()">Publicar notificação</button>
+      </div>`;
+  } else {
+    adminEl.innerHTML = '';
+  }
+}
+ 
+function publicarNotificacao(){
+  const titulo = document.getElementById('notifTitulo').value.trim();
+  const tipo = document.getElementById('notifTipo').value;
+  const resumo = document.getElementById('notifResumo').value.trim();
+  if(!titulo || !resumo) return;
+  eventos.unshift({tag:tipo, label:NOTIF_LABELS[tipo], titulo, resumo, data:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})});
+  logAtividade(currentUser, 'notificacao', `Publicou a notificação "${titulo}"`);
+  document.getElementById('notifTitulo').value='';
+  document.getElementById('notifResumo').value='';
+  renderNotif();
+}
+ 
+/* ============================================================
+   USUÁRIOS (admin) — CPFs, senhas e histórico de atividade
+   ============================================================ */
+const ROLE_SEAL = {aluno:'ALU', professor:'PROF', admin:'ADM'};
+let openUserIdx = null;
+ 
+function renderUsuarios(){
+  const cadEl = document.getElementById('cadastroUsuarioPanel');
+  cadEl.innerHTML = `
+    <div class="admin-panel" style="margin-top:0; margin-bottom:26px;">
+      <span class="tag-admin">Cadastrar novo usuário</span>
+      <p style="font-size:12px; color:var(--muted); margin:-4px 0 14px;">O acesso é restrito a quem faz parte da instituição — só um administrador pode criar um cadastro. A senha padrão é a data de nascimento (formato ddmmaaaa); o próprio usuário pode trocá-la depois em "Esqueci minha senha".</p>
+      <div class="error-msg" id="novoUsuarioError"></div>
+      <div class="row-3">
+        <div class="field"><label for="novoNome">Nome completo</label><input type="text" id="novoNome" placeholder="Ex.: Júlia Ferreira"></div>
+        <div class="field"><label for="novoCpf">CPF</label><input type="text" id="novoCpf" placeholder="Somente números" maxlength="14" inputmode="numeric" oninput="maskCpf(this)"></div>
+        <div class="field"><label for="novoEmail">E-mail</label><input type="text" id="novoEmail" placeholder="nome@escola.edu.br"></div>
+      </div>
+      <div class="row-3">
+        <div class="field"><label for="novoNascimento">Data de nascimento</label><input type="date" id="novoNascimento"></div>
+        <div class="field"><label for="novoTag">Perfil</label>
+          <select id="novoTag"><option value="aluno">Aluno</option><option value="professor">Professor / Monitor</option><option value="admin">Administrador</option></select>
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" onclick="cadastrarUsuario()">Cadastrar usuário</button></div>
+      </div>
+    </div>`;
+ 
+  const termo = (document.getElementById('userSearch').value || '').toLowerCase().trim();
+  const filtrados = DB_USERS.filter(u => u.nome.toLowerCase().includes(termo) || u.cpf.includes(termo));
+  const box = document.getElementById('usersTable');
+  if(filtrados.length===0){ box.innerHTML = `<div class="empty">Nenhum usuário encontrado.</div>`; return; }
+  box.innerHTML = filtrados.map((u) => {
+    const idx = DB_USERS.indexOf(u);
+    const open = openUserIdx===idx;
+    const souEu = currentUser && u.cpf === currentUser.cpf;
+    return `<div class="duvida ${open?'open':''}">
+      <div class="duvida-head" onclick="toggleUsuario(${idx})">
+        <div class="seal"><span>${ROLE_SEAL[u.tag]}</span></div>
+        <div class="duvida-meta">
+          <div class="breadcrumb">${escapeHtml(u.nome)}<span class="sep">›</span>${u.cpf}${souEu ? ' <span class="sep">›</span> você' : ''}</div>
+          <div class="sub">Senha: ${escapeHtml(u.senha)} · E-mail: ${escapeHtml(u.email||'—')} · Último acesso: ${u.ultimoAcesso ? fmt(u.ultimoAcesso) : 'nunca acessou'}</div>
+        </div>
+        <span class="role-badge ${u.tag}">${ROLE_LABEL[u.tag]}</span>
+        ${souEu ? '' : `<button class="del-x" title="Excluir cadastro" onclick="event.stopPropagation();excluirUsuario('${u.cpf}')">✕</button>`}
+      </div>
+      <div class="duvida-body"><div class="duvida-body-inner">
+        <p class="block-label">Histórico de atividade</p>
+        ${u.log.length===0 ? `<div class="empty" style="padding:20px;">Nenhuma atividade registrada ainda.</div>` :
+          u.log.map(l => `<div class="msg-box" style="margin-bottom:8px;"><b>${LOG_LABELS[l.tipo]||l.tipo}</b> · ${fmt(l.data)}<br>${escapeHtml(l.descricao)}</div>`).join('')}
+      </div></div>
+    </div>`;
+  }).join('');
+}
+function toggleUsuario(idx){ openUserIdx = (openUserIdx===idx) ? null : idx; renderUsuarios(); }
+ 
+function cadastrarUsuario(){
+  const nome = document.getElementById('novoNome').value.trim();
+  const cpf = document.getElementById('novoCpf').value.trim();
+  const email = document.getElementById('novoEmail').value.trim();
+  const nascimento = document.getElementById('novoNascimento').value;
+  const tag = document.getElementById('novoTag').value;
+  const err = document.getElementById('novoUsuarioError');
+ 
+  if(!nome || !cpf || !email || !nascimento){ err.textContent='Preencha nome, CPF, e-mail e data de nascimento.'; err.classList.add('show'); return; }
+  if(cpf.replace(/\D/g,'').length !== 11){ err.textContent='CPF inválido.'; err.classList.add('show'); return; }
+  if(DB_USERS.some(u => u.cpf === cpf)){ err.textContent='Já existe um usuário cadastrado com esse CPF.'; err.classList.add('show'); return; }
+  err.classList.remove('show');
+ 
+  const [ano, mes, dia] = nascimento.split('-');
+  const senhaPadrao = dia + mes + ano;
+  DB_USERS.push({cpf, senha:senhaPadrao, nome, tag, email, dataNascimento:nascimento, ultimoAcesso:null, log:[]});
+  logAtividade(currentUser, 'cadastro', `Cadastrou o usuário ${nome} (${cpf}) como ${ROLE_LABEL[tag]}`);
+ 
+  document.getElementById('novoNome').value='';
+  document.getElementById('novoCpf').value='';
+  document.getElementById('novoEmail').value='';
+  document.getElementById('novoNascimento').value='';
+  renderUsuarios();
+  showToast(`Usuário cadastrado. Senha padrão: ${senhaPadrao} (data de nascimento).`, 'success');
+}
+ 
+function excluirUsuario(cpf){
+  if(currentUser && cpf === currentUser.cpf){ showToast('Você não pode excluir sua própria conta.', 'error'); return; }
+  const u = DB_USERS.find(x => x.cpf === cpf);
+  if(!u) return;
+  if(!confirm(`Excluir o cadastro de ${u.nome} (${cpf})? Essa ação não pode ser desfeita.`)) return;
+  const idx = DB_USERS.indexOf(u);
+  DB_USERS.splice(idx,1);
+  logAtividade(currentUser, 'cadastro', `Excluiu o cadastro de ${u.nome} (${cpf})`);
+  if(openUserIdx === idx) openUserIdx = null;
+  renderUsuarios();
+  showToast('Cadastro excluído.', 'info');
+}
+ 
+/* ============================================================
+   AVISO (toast) para feedback das verificações de IA do admin
+   ============================================================ */
+function showToast(msg, type){
+  let t = document.getElementById('toastBox');
+  if(!t){ t = document.createElement('div'); t.id='toastBox'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || 'info');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.classList.remove('show'); }, 4200);
+}
+ 
+/* ============================================================
+   CHECAGEM DE IA PARA CONTEÚDO ENVIADO PELO ADMINISTRADOR
+   (ofensivo, sexual/íntimo, armas, drogas, ou fora do contexto educacional)
+   ============================================================ */
+async function checkAdminContentAI(contentBlock, description){
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            contentBlock,
+            {type:"text", text:`Este arquivo (${description}) será publicado em uma plataforma educacional escolar, visível para alunos, professores e administradores. Responda SOMENTE com um JSON válido, sem markdown e sem texto antes ou depois, exatamente neste formato: {"aprovado": true, "motivo": "..."}. Marque "aprovado" como false se o conteúdo tiver qualquer um destes problemas: linguagem ou imagens ofensivas / discurso de ódio, conteúdo sexual ou de cunho íntimo, referência a armas, referência a drogas, ou qualquer conteúdo que não seja relacionado a aulas e material educacional. Caso contrário, marque "aprovado" como true. O campo "motivo" deve ser uma frase curta em português.`}
+          ]
+        }]
+      })
+    });
+    const data = await response.json();
+    const textOut = (data.content || []).map(b => b.text || '').join('');
+    const clean = textOut.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  }catch(err){
+    return {aprovado: null, motivo: 'Não foi possível verificar automaticamente.'};
+  }
+}
+ 
+function extractVideoFrame(file){
+  return new Promise((resolve, reject)=>{
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    video.src = URL.createObjectURL(file);
+    video.addEventListener('loadeddata', ()=>{
+      try{ video.currentTime = Math.min(1, (video.duration || 2) / 2); }
+      catch(e){ reject(e); }
+    });
+    video.addEventListener('seeked', ()=>{
+      try{
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 320;
+        canvas.height = video.videoHeight || 180;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      }catch(e){ reject(e); }
+    });
+    video.addEventListener('error', reject);
+  });
+}
+ 
+/* ---------------- init ---------------- */
+function renderAll(){
+  // conteúdo das páginas é montado sob demanda em openPage()
+}
+</script>
+</body>
+</html>
